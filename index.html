@@ -1,1 +1,872 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Truy Nguyên</title><style>body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#F3F0E7;color:#171714;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px}h1{color:#215B45;font-size:28px;margin:0 0 8px}p{margin:4px 0}</style></head><body><div><h1>Truy Nguyên</h1><p>Used cooking oil with a paper trail.</p><p>Bản demo đầy đủ sẽ xuất hiện tại đúng địa chỉ này trong ít phút nữa.</p></div></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Truy Nguyên · one pickup, one record</title>
+<meta name="description" content="Watch one pickup of used cooking oil become a verifiable record.">
+<meta name="theme-color" content="#F3F0E7">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --paper:#F3F0E7; --ink:#171714; --forest:#215B45; --deep:#0E382A;
+  --amber:#C8912E; --lime:#A8C350;
+  --rule:rgba(23,23,20,.14); --rule2:rgba(23,23,20,.07);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --pad:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink); font-family:var(--sans);
+  font-size:16px; line-height:1.45; letter-spacing:.005em;
+  height:100dvh; overflow:hidden; display:flex; flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:60; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- chrome ---------- */
+.top{
+  flex:0 0 auto; display:flex; align-items:center; gap:10px;
+  padding:calc(env(safe-area-inset-top) + 12px) var(--pad) 10px;
+}
+.mark{width:26px;height:26px;flex:0 0 auto;display:block}
+.wordmark{font-size:14px;font-weight:640;letter-spacing:.04em;color:var(--deep)}
+.top .sp{flex:1}
+.ghost{
+  font-size:11px;font-weight:660;letter-spacing:.13em;text-transform:uppercase;
+  padding:7px 11px;border:1px solid var(--rule);border-radius:999px;color:var(--forest);
+  background:rgba(255,255,255,.4);
+}
+.ghost:active{background:var(--forest);color:var(--paper);border-color:var(--forest)}
+.back{opacity:0;pointer-events:none;transition:opacity .2s}
+.back.show{opacity:1;pointer-events:auto}
+
+/* custody rail */
+.rail{flex:0 0 auto;display:flex;gap:3px;padding:0 var(--pad) 12px}
+.rail i{
+  flex:1;height:3px;border-radius:2px;background:var(--rule2);
+  transition:background .45s ease;
+}
+.rail i.done{background:var(--forest)}
+.rail i.now{background:var(--amber)}
+
+/* ---------- screens ---------- */
+main{flex:1 1 auto;position:relative;overflow:hidden}
+.scr{
+  position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:2px var(--pad) 12px; display:none; flex-direction:column;
+}
+.scr.on{display:flex}
+.eyebrow{
+  font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--forest);opacity:.75;margin:0 0 10px;display:flex;align-items:center;gap:8px;
+}
+.eyebrow b{font-weight:700;color:#8A6417;font-variant-numeric:tabular-nums}
+.eyebrow s{flex:1;height:1px;background:var(--rule);text-decoration:none}
+h1{font-size:30px;line-height:1.12;letter-spacing:-.018em;font-weight:660;margin:0 0 12px;color:var(--deep)}
+h2{font-size:23px;line-height:1.16;letter-spacing:-.014em;font-weight:660;margin:0 0 10px;color:var(--deep)}
+p{margin:0 0 12px}
+.lede{font-size:15.5px;color:rgba(23,23,20,.78);max-width:34ch}
+.tiny{font-size:12px;line-height:1.4;color:rgba(23,23,20,.62)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* ---------- footer button ---------- */
+.foot{
+  flex:0 0 auto;padding:10px var(--pad) calc(env(safe-area-inset-bottom) + 16px);
+  background:linear-gradient(to top,var(--paper) 62%,rgba(243,240,231,0));
+  position:relative;z-index:20;
+}
+.go{
+  width:100%;min-height:56px;border-radius:14px;background:var(--forest);color:#FBF9F3;
+  font-size:17px;font-weight:640;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 18px rgba(14,56,42,.18);
+  transition:transform .12s ease,background .18s ease;
+}
+.go:active{transform:translateY(1px) scale(.995);background:var(--deep)}
+
+/* ---------- cards ---------- */
+.card{
+  background:rgba(255,255,255,.62);border:1px solid var(--rule);border-radius:14px;
+  padding:16px;box-shadow:0 1px 2px rgba(23,23,20,.04);
+}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--rule2)}
+.kv:first-child{border-top:0;padding-top:0}
+.kv dt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:rgba(23,23,20,.58);flex:0 0 auto;font-weight:620}
+.kv dd{margin:0;text-align:right;font-size:15px;font-weight:520;color:var(--ink)}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--deep);
+  font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;
+}
+.chip.q{background:rgba(33,91,69,.1);color:var(--forest)}
+.chk{width:13px;height:13px;flex:0 0 auto}
+
+/* ---------- 0 landing ---------- */
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;position:relative}
+.hero .bigmark{width:104px;height:104px;margin:0 0 22px;filter:drop-shadow(0 8px 20px rgba(14,56,42,.13))}
+.hero h1{font-size:34px;max-width:13ch}
+.hero .tag{font-size:16px;color:var(--forest);letter-spacing:.01em}
+.ghostdrum{position:absolute;right:-46px;bottom:-10px;width:210px;opacity:.1;pointer-events:none}
+
+/* ---------- 1 drum ---------- */
+.stage{position:relative;display:flex;justify-content:center;margin:6px 0 14px}
+.drum{width:min(74vw,262px);display:block}
+.sticker{
+  position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-3.2deg);
+  width:min(35vw,120px);background:#fff;margin:0;padding:7px 7px 5px;border-radius:3px;
+  box-shadow:0 6px 16px rgba(23,23,20,.3),0 1px 0 rgba(255,255,255,.7) inset;
+  overflow:hidden;
+}
+.sticker svg{display:block;width:100%;height:auto}
+.sticker figcaption{
+  font-family:var(--mono);font-size:8px;text-align:center;color:#171714;padding-top:4px;
+}
+.sticker::after{
+  content:"";position:absolute;left:0;right:0;height:38%;top:-40%;
+  background:linear-gradient(to bottom,rgba(168,195,80,0),rgba(168,195,80,.6),rgba(168,195,80,0));
+  animation:sweep 2.4s cubic-bezier(.5,0,.5,1) .45s 2;
+}
+@keyframes sweep{0%{top:-40%}100%{top:104%}}
+
+/* ---------- 2 gps ---------- */
+.gps{display:flex;align-items:center;gap:12px;margin-top:2px}
+.gpsval{font-size:15.5px;font-weight:600}
+.crosshair{width:52px;height:52px;flex:0 0 auto}
+.crosshair circle.pulse{animation:pulse 2.6s ease-out infinite}
+@keyframes pulse{0%{r:5;opacity:.55}70%{r:22;opacity:0}100%{opacity:0}}
+
+/* ---------- 3 declaration ---------- */
+.counter{display:flex;align-items:baseline;gap:9px;margin:0 0 12px}
+.counter b{font-size:38px;font-weight:680;letter-spacing:-.03em;color:var(--deep);font-variant-numeric:tabular-nums;line-height:1}
+.counter span{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:rgba(23,23,20,.58);font-weight:620}
+.items{list-style:none;margin:0;padding:0}
+.items li{
+  display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-top:1px solid var(--rule2);
+  opacity:.34;transition:opacity .3s ease;
+}
+.items li:first-child{border-top:0}
+.items li.tick{opacity:1}
+.box{
+  width:19px;height:19px;flex:0 0 auto;border-radius:5px;border:1.5px solid var(--rule);
+  margin-top:1px;display:grid;place-items:center;transition:background .25s ease,border-color .25s ease;
+}
+.items li.tick .box{background:var(--lime);border-color:var(--lime)}
+.box svg{width:11px;height:11px;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .3s ease .06s}
+.items li.tick .box svg{stroke-dashoffset:0}
+.items .lb{font-size:14.5px;font-weight:560;line-height:1.3;display:block}
+.items .vl{font-size:12.5px;color:rgba(23,23,20,.6);line-height:1.3;display:block;margin-top:1px}
+.sigrow{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sig{width:112px;height:38px;flex:0 0 auto}
+.sig path{stroke-dasharray:260;stroke-dashoffset:260}
+.scr.on .sig path{animation:draw 1.5s ease-out 1.4s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---------- 4 handover ---------- */
+.rec{border:1px solid var(--forest);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.7)}
+.rec .hd{
+  background:var(--deep);color:#EFEDE3;padding:10px 15px;display:flex;
+  justify-content:space-between;align-items:center;gap:10px;
+}
+.rec .hd span{font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;opacity:.85}
+.rec .hd em{font-style:normal;font-family:var(--mono);font-size:12.5px;color:#E4B45C}
+.rec .bd{padding:15px}
+.litres{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px}
+.litres b{font-size:56px;line-height:.9;font-weight:660;letter-spacing:-.04em;color:var(--deep);font-variant-numeric:tabular-nums}
+.litres span{font-size:16px;font-weight:600;color:var(--forest)}
+.parties{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.slidein{animation:slide .55s cubic-bezier(.2,.8,.25,1) both}
+@keyframes slide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ---------- 5 history ---------- */
+.hist{list-style:none;margin:0 0 12px;padding:0}
+.hist li{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
+  padding:10px 0;border-top:1px solid var(--rule2);
+}
+.hist li:first-child{border-top:0}
+.hist .dt{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.hist .cd{font-family:var(--mono);font-size:11.5px;color:rgba(23,23,20,.55)}
+.hist .lt{font-size:15px;font-weight:640;font-variant-numeric:tabular-nums;color:var(--deep)}
+.hist li.new{background:linear-gradient(90deg,rgba(168,195,80,.3),rgba(168,195,80,0));margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:8px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--forest);padding-top:9px}
+.total span{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:rgba(23,23,20,.58);font-weight:620}
+.total b{font-size:22px;font-weight:680;color:var(--deep);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.track{position:relative;height:34px;border-radius:8px;background:rgba(23,23,20,.06);margin-top:16px}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px 0 0 8px;background:linear-gradient(90deg,#D9A845,var(--amber));transition:width 1.1s cubic-bezier(.2,.8,.25,1) .25s}
+.ceil{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--deep)}
+.ceil::after{
+  content:attr(data-l);position:absolute;left:6px;top:-13px;white-space:nowrap;
+  font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--deep);
+}
+.gaugelabs{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:rgba(23,23,20,.62)}
+
+/* ---------- 6 close ---------- */
+.flip{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  border:1px solid var(--rule);border-radius:12px;padding:11px 13px;background:rgba(255,255,255,.5);
+  text-align:left;
+}
+.flip.act{background:var(--deep);border-color:var(--deep);color:#EFEDE3}
+.flip .fl{font-size:13.5px;font-weight:620}
+.sw{width:42px;height:24px;border-radius:999px;background:rgba(23,23,20,.16);position:relative;flex:0 0 auto;transition:background .22s}
+.sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FBF9F3;transition:transform .22s cubic-bezier(.2,.8,.25,1);box-shadow:0 1px 3px rgba(0,0,0,.28)}
+.flip.act .sw{background:var(--amber)} .flip.act .sw i{transform:translateX(18px)}
+.state{margin-top:11px}
+.state.off .kv dd{color:rgba(23,23,20,.45)}
+.closing{font-size:15px;line-height:1.5;color:var(--ink);border-left:2px solid var(--amber);padding-left:13px;margin:14px 0 12px}
+.sim{font-size:11.5px;color:rgba(23,23,20,.62);font-weight:600;margin:0 0 4px}
+.stamp{font-size:11.5px;letter-spacing:.04em;color:var(--forest);font-weight:620;margin:0}
+
+@media (max-height:700px){
+  h1{font-size:26px}.hero h1{font-size:29px}.hero .bigmark{width:82px;margin-bottom:16px}
+  .litres b{font-size:46px}.drum{width:min(58vw,204px)}
+  .items li{padding:7px 0}.counter b{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <svg class="mark" viewBox="0 0 600 600" aria-hidden="true"><use href="#tnmark"/></svg>
+  <span class="wordmark">Truy Nguyên</span>
+  <span class="sp"></span>
+  <button class="ghost back" id="back" type="button">‹ <span data-t="back">Back</span></button>
+  <button class="ghost" id="lang" type="button">Tiếng Việt</button>
+</header>
+<div class="rail" id="rail" aria-hidden="true"></div>
+
+<main>
+
+  <!-- 0 ................................................ -->
+  <section class="scr" id="s0">
+    <div class="hero">
+      <svg class="bigmark" viewBox="0 0 600 600" role="img" aria-label="Truy Nguyên"><use href="#tnmark"/></svg>
+      <h1 data-t="h0">One pickup. One record.</h1>
+      <p class="tag" data-t="tag0">Used cooking oil with a paper trail.</p>
+      <svg class="ghostdrum" viewBox="0 0 200 250" aria-hidden="true"><use href="#drumart"/></svg>
+    </div>
+  </section>
+
+  <!-- 1 ................................................ -->
+  <section class="scr" id="s1">
+    <p class="eyebrow"><b>01</b> <span data-t="e1">The drum</span> <s></s></p>
+    <h1 data-t="h1">The code is already on the kitchen's drum.</h1>
+    <div class="stage">
+      <svg class="drum" viewBox="0 0 200 250" aria-hidden="true"><use href="#drumart"/></svg>
+      <figure class="sticker">
+        <div id="qrslot"></div>
+        <figcaption>TN · HN · CG · 0031</figcaption>
+      </figure>
+    </div>
+    <p class="lede" data-t="p1">Scan it and you see who collected, when, and how many litres.</p>
+  </section>
+
+  <!-- 2 ................................................ -->
+  <section class="scr" id="s2">
+    <p class="eyebrow"><b>02</b> <span data-t="e2">The source</span> <s></s></p>
+    <h1 data-t="h2">Who the oil came from.</h1>
+    <div class="card">
+      <dl style="margin:0">
+        <div class="kv"><dt data-t="k_code">Source code</dt><dd class="mono">TN · HN · CG · 0031</dd></div>
+        <div class="kv"><dt data-t="k_name">Kitchen</dt><dd>Bánh rán Dì Tư</dd></div>
+        <div class="kv"><dt data-t="k_type">Type</dt><dd data-t="v_type">fried dough stall</dd></div>
+        <div class="kv"><dt data-t="k_addr">Address</dt><dd data-t="v_addr" style="max-width:20ch">Ngõ 45 Hào Nam, Đống Đa, Hanoi</dd></div>
+      </dl>
+      <div style="border-top:1px solid var(--rule2);margin-top:10px;padding-top:12px">
+        <div class="gps">
+          <svg class="crosshair" viewBox="0 0 60 60" aria-hidden="true">
+            <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(23,23,20,.14)"/>
+            <circle cx="30" cy="30" r="14" fill="none" stroke="rgba(23,23,20,.14)"/>
+            <path d="M30 2v10M30 48v10M2 30h10M48 30h10" stroke="rgba(23,23,20,.24)" stroke-width="1.4"/>
+            <circle class="pulse" cx="30" cy="30" r="5" fill="none" stroke="#C8912E" stroke-width="1.6"/>
+            <circle cx="30" cy="30" r="4.5" fill="#C8912E"/>
+          </svg>
+          <div>
+            <div class="tiny" data-t="k_gps" style="text-transform:uppercase;letter-spacing:.05em;font-weight:620">Coordinates</div>
+            <div class="mono gpsval">21.028800, 105.801000</div>
+            <div class="tiny" data-t="v_gps">Captured on the spot, 12/07/2026.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="tiny" style="margin-top:12px;max-width:36ch" data-t="p2">Truy Nguyên is the books, not the auditor. We record what happened.</p>
+  </section>
+
+  <!-- 3 ................................................ -->
+  <section class="scr" id="s3">
+    <p class="eyebrow"><b>03</b> <span data-t="e3">The declaration</span> <s></s></p>
+    <h2 data-t="h3">The kitchen signed for seven items.</h2>
+    <div class="counter"><b id="cnt">0</b><span data-t="of7">of 7 complete</span></div>
+    <ul class="items" id="items"></ul>
+    <div class="sigrow">
+      <div>
+        <div class="tiny" style="text-transform:uppercase;letter-spacing:.05em;font-weight:620" data-t="sig1">Signed on screen</div>
+        <div class="mono" style="font-size:13px">12/07/2026</div>
+      </div>
+      <svg class="sig" viewBox="0 0 120 40" aria-hidden="true">
+        <path d="M6 30c9 0 12-18 18-18s3 20 10 20 10-24 17-24 4 22 12 22 9-14 15-14 6 10 12 10 12-6 24-8"
+              fill="none" stroke="#215B45" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 4 ................................................ -->
+  <section class="scr" id="s4">
+    <p class="eyebrow"><b>04</b> <span data-t="e4">The handover</span> <s></s></p>
+    <h2 data-t="h4">Today the drum was collected.</h2>
+    <div class="rec slidein" id="reccard">
+      <div class="hd"><span data-t="rec_hd">Handover record</span><em id="rec_id">CG · 0421</em></div>
+      <div class="bd">
+        <div class="litres"><b id="lt">0</b><span data-t="lpm">litres collected</span></div>
+        <dl style="margin:0">
+          <div class="kv"><dt data-t="k_date">Date</dt><dd class="mono" id="rec_date">19/08/2026</dd></div>
+          <div class="kv"><dt data-t="k_drum">Drum code</dt><dd class="mono" id="rec_drum">CG · 0421</dd></div>
+          <div class="kv"><dt data-t="k_src">Source</dt><dd class="mono">TN · HN · CG · 0031</dd></div>
+        </dl>
+        <div class="parties">
+          <span class="chip"><svg class="chk" viewBox="0 0 12 12" fill="none" stroke="#0E382A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.4 4.8 9.2 10 3"/></svg><span data-t="pt1">Collector signed</span></span>
+          <span class="chip"><svg class="chk" viewBox="0 0 12 12" fill="none" stroke="#0E382A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.4 4.8 9.2 10 3"/></svg><span data-t="pt2">Kitchen signed</span></span>
+        </div>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:14px" data-t="p4">The kitchen keeps a copy.</p>
+  </section>
+
+  <!-- 5 ................................................ -->
+  <section class="scr" id="s5">
+    <p class="eyebrow"><b>05</b> <span data-t="e5">The history</span> <s></s></p>
+    <h2 data-t="h5">Every pickup, on one page.</h2>
+    <div class="card">
+      <ul class="hist" id="hist"></ul>
+      <div class="total"><span data-t="tot">Running total</span><b><span id="tt">31</span> L</b></div>
+      <div style="margin-top:11px"><span class="chip q" id="renew">Renews automatically 12/07/2027</span></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="tiny" style="text-transform:uppercase;letter-spacing:.05em;font-weight:620" data-t="pl">Plausibility check</div>
+      <div class="track"><div class="fill" id="fill"></div><div class="ceil" id="ceil" data-l="CEILING 24 L"></div></div>
+      <div class="gaugelabs"><span data-t="g1">Declared 22 L per month</span><span data-t="g2">Bought 40 L</span></div>
+      <p class="tiny" style="margin:10px 0 0" data-t="g3">A kitchen that buys 40 litres cannot discard 200.</p>
+    </div>
+  </section>
+
+  <!-- 6 ................................................ -->
+  <section class="scr" id="s6">
+    <p class="eyebrow"><b>06</b> <span data-t="e6">The record</span> <s></s></p>
+    <h2 data-t="h6">Every source. Every handover. One record anyone can check.</h2>
+    <button class="flip" id="flip" type="button" aria-pressed="false">
+      <span class="fl" data-t="flip">Before any record</span><span class="sw"><i></i></span>
+    </button>
+    <div class="card state" id="state">
+      <dl style="margin:0">
+        <div class="kv"><dt data-t="k_name2">Kitchen</dt><dd>Bánh rán Dì Tư</dd></div>
+        <div class="kv"><dt data-t="k_dec">Declaration</dt><dd id="v_dec">7 of 7</dd></div>
+        <div class="kv"><dt data-t="k_gps2">Coordinates</dt><dd class="mono" id="v_gps2">21.028800, 105.801000</dd></div>
+        <div class="kv"><dt data-t="k_hand">Handovers</dt><dd id="v_hand">4</dd></div>
+      </dl>
+    </div>
+    <p class="closing" data-t="close">We make the handover record for used cooking oil. Every drum has a code. Scan it and you see who collected, when, and how many litres. The kitchen keeps a copy.</p>
+    <p class="sim" data-t="sim">All figures shown are simulated for this prototype.</p>
+    <p class="stamp" data-t="stamp">Truy Nguyên · HORECFEX Đà Nẵng, 20 and 21 August 2026</p>
+  </section>
+
+</main>
+
+<div class="foot"><button class="go" id="go" type="button"><span data-t="cta">See one pickup</span></button></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="tnmark">
+    <mask id="rc" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="600">
+      <rect width="600" height="600" fill="#000"/>
+      <path d="M300 44C421 76 507 179 507 300c0 113-69 194-159 194-29 0-39-25-48-58-9 33-19 58-48 58-90 0-159-81-159-194C93 179 179 76 300 44Z" fill="#fff"/>
+      <g fill="none" stroke="#000" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M205 132C205 220 249 251 300 362"/><path d="M300 102C300 190 300 272 300 362"/>
+        <path d="M407 151C397 228 349 271 300 362"/><path d="M142 286C212 286 251 315 300 362"/>
+        <path d="M458 300C390 300 349 323 300 362"/>
+      </g>
+    </mask>
+    <path d="M300 44C421 76 507 179 507 300c0 113-69 194-159 194-29 0-39-25-48-58-9 33-19 58-48 58-90 0-159-81-159-194C93 179 179 76 300 44Z" fill="#215B45" mask="url(#rc)"/>
+    <g fill="#C8912E"><circle cx="205" cy="132" r="15"/><circle cx="300" cy="102" r="15"/><circle cx="407" cy="151" r="15"/><circle cx="142" cy="286" r="15"/><circle cx="458" cy="300" r="15"/><circle cx="300" cy="362" r="31"/></g>
+    <path d="m283 362 11 11 24-27" fill="none" stroke="#215B45" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M300 434c0 0-48 58-48 91 0 27 21 45 48 45s48-18 48-45c0-33-48-91-48-91Z" fill="#C8912E"/>
+  </g>
+  <g id="drumart">
+    <linearGradient id="dg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A97522"/><stop offset=".24" stop-color="#D89F3C"/>
+      <stop offset=".58" stop-color="#C8912E"/><stop offset="1" stop-color="#96661C"/>
+    </linearGradient>
+    <ellipse cx="100" cy="238" rx="66" ry="9" fill="rgba(23,23,20,.13)"/>
+    <path d="M34 46h132v176a10 10 0 0 1-10 10H44a10 10 0 0 1-10-10z" fill="url(#dg)"/>
+    <rect x="34" y="92" width="132" height="13" fill="#8E611A" opacity=".55"/>
+    <rect x="34" y="168" width="132" height="13" fill="#8E611A" opacity=".55"/>
+    <ellipse cx="100" cy="46" rx="66" ry="15" fill="#E0AC4C"/>
+    <ellipse cx="100" cy="46" rx="52" ry="10.5" fill="none" stroke="#A97522" stroke-width="2"/>
+    <circle cx="128" cy="44" r="7" fill="#8E611A"/>
+    <rect x="34" y="46" width="16" height="186" fill="#fff" opacity=".13"/>
+  </g>
+</defs></svg>
+
+<script>
+/* ============================================================
+   Bộ sinh mã QR — chế độ byte, phiên bản 1..10, mức sửa lỗi L/M/Q/H.
+   Viết tay để trang chạy offline, không cần thư viện ngoài.
+   Theo ISO/IEC 18004. Trả về ma trận [][] gồm 0 (sáng) và 1 (tối).
+   ============================================================ */
+const QR = (function () {
+  const RS = {
+    1:  {L:[ 7,1, 19,0, 0], M:[10,1, 16,0, 0], Q:[13,1,13,0, 0], H:[17,1, 9,0, 0]},
+    2:  {L:[10,1, 34,0, 0], M:[16,1, 28,0, 0], Q:[22,1,22,0, 0], H:[28,1,16,0, 0]},
+    3:  {L:[15,1, 55,0, 0], M:[26,1, 44,0, 0], Q:[18,2,17,0, 0], H:[22,2,13,0, 0]},
+    4:  {L:[20,1, 80,0, 0], M:[18,2, 32,0, 0], Q:[26,2,24,0, 0], H:[16,4, 9,0, 0]},
+    5:  {L:[26,1,108,0, 0], M:[24,2, 43,0, 0], Q:[18,2,15,2,16], H:[22,2,11,2,12]},
+    6:  {L:[18,2, 68,0, 0], M:[16,4, 27,0, 0], Q:[24,4,19,0, 0], H:[28,4,15,0, 0]},
+    7:  {L:[20,2, 78,0, 0], M:[18,4, 31,0, 0], Q:[18,2,14,4,15], H:[26,4,13,1,14]},
+    8:  {L:[24,2, 97,0, 0], M:[22,2, 38,2,39], Q:[22,4,18,2,19], H:[26,4,14,2,15]},
+    9:  {L:[30,2,116,0, 0], M:[22,3, 36,2,37], Q:[20,4,16,4,17], H:[24,4,12,4,13]},
+    10: {L:[18,2, 68,2,69], M:[26,4, 43,1,44], Q:[24,6,19,2,20], H:[28,6,15,2,16]}
+  };
+  const ALIGN = {1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+  const ECBITS = {L:1, M:0, Q:3, H:2};
+
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  (function () {
+    let x = 1;
+    for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11D; }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+  const mul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+  function genPoly(n) {
+    let p = [1];
+    for (let i = 0; i < n; i++) {
+      const q = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) { q[j] ^= p[j]; q[j + 1] ^= mul(p[j], EXP[i]); }
+      p = q;
+    }
+    return p;
+  }
+  function ecc(data, n) {
+    const g = genPoly(n);
+    const r = new Array(data.length + n).fill(0);
+    for (let i = 0; i < data.length; i++) r[i] = data[i];
+    for (let i = 0; i < data.length; i++) {
+      const f = r[i]; if (f === 0) continue;
+      for (let j = 0; j < g.length; j++) r[i + j] ^= mul(g[j], f);
+    }
+    return r.slice(data.length);
+  }
+  function formatBits(level, mask) {
+    const d = (ECBITS[level] << 3) | mask;
+    let v = d << 10;
+    for (let i = 4; i >= 0; i--) if (v & (1 << (i + 10))) v ^= 0x537 << i;
+    return ((d << 10) | v) ^ 0x5412;
+  }
+  function versionBits(ver) {
+    let v = ver << 12;
+    for (let i = 5; i >= 0; i--) if (v & (1 << (i + 12))) v ^= 0x1F25 << i;
+    return (ver << 12) | v;
+  }
+  function frame(ver) {
+    const n = ver * 4 + 17;
+    const m = Array.from({length: n}, () => new Int8Array(n).fill(-1));
+    const finder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const r1 = r0 + r, c1 = c0 + c;
+        if (r1 < 0 || r1 >= n || c1 < 0 || c1 >= n) continue;
+        const on = (r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
+                   (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
+                   (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+        m[r1][c1] = on ? 1 : 0;
+      }
+    };
+    finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+    const ax = ALIGN[ver], last = ax.length - 1;
+    for (let i = 0; i < ax.length; i++) for (let j = 0; j < ax.length; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) continue;
+      const r0 = ax[i], c0 = ax[j];
+      for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++)
+        m[r0 + r][c0 + c] = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0;
+    }
+    for (let i = 8; i < n - 8; i++) {
+      const b = i % 2 === 0 ? 1 : 0;
+      if (m[6][i] === -1) m[6][i] = b;
+      if (m[i][6] === -1) m[i][6] = b;
+    }
+    for (let i = 0; i <= 8; i++) { if (m[8][i] === -1) m[8][i] = 0; if (m[i][8] === -1) m[i][8] = 0; }
+    for (let i = 0; i <  8; i++) { if (m[8][n - 1 - i] === -1) m[8][n - 1 - i] = 0; if (m[n - 1 - i][8] === -1) m[n - 1 - i][8] = 0; }
+    if (ver >= 7) for (let i = 0; i < 18; i++) {
+      m[Math.floor(i / 3)][n - 11 + (i % 3)] = 0;
+      m[n - 11 + (i % 3)][Math.floor(i / 3)] = 0;
+    }
+    return m;
+  }
+  function place(m, bits) {
+    const n = m.length;
+    let i = 0, up = true;
+    for (let c = n - 1; c > 0; c -= 2) {
+      if (c === 6) c--;
+      for (let k = 0; k < n; k++) {
+        const r = up ? n - 1 - k : k;
+        for (const cc of [c, c - 1]) {
+          if (m[r][cc] !== -1) continue;
+          m[r][cc] = i < bits.length ? bits[i] : 0;
+          i++;
+        }
+      }
+      up = !up;
+    }
+  }
+  const MASKS = [
+    (r, c) => (r + c) % 2 === 0, (r, c) => r % 2 === 0, (r, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0, (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+    (r, c) => ((((r * c) % 2) + ((r * c) % 3)) % 2) === 0,
+    (r, c) => ((((r + c) % 2) + ((r * c) % 3)) % 2) === 0
+  ];
+  const N3PAT = [1, 0, 1, 1, 1, 0, 1];
+  function n3Line(seq, n) {
+    let score = 0, i = 0;
+    while (i + 7 <= n) {
+      let hit = true;
+      for (let k = 0; k < 7; k++) if (seq[i + k] !== N3PAT[k]) { hit = false; break; }
+      if (!hit) { i++; continue; }
+      let before = true, after = true;
+      for (let k = Math.max(i - 4, 0); k < i; k++) if (seq[k]) { before = false; break; }
+      for (let k = i + 7; k < Math.min(i + 11, n); k++) if (seq[k]) { after = false; break; }
+      if (before || after) { score += 40; i += 7; } else { i += 4; }
+    }
+    return score;
+  }
+  function penalty(m) {
+    const n = m.length;
+    let n1 = 0, n2 = 0, n3 = 0, dark = 0;
+    for (let a = 0; a < n; a++) {
+      let rPrev = -1, cPrev = -1, rRun = 0, cRun = 0;
+      const col = new Array(n);
+      for (let b = 0; b < n; b++) {
+        const rv = m[a][b], cv = m[b][a];
+        col[b] = cv; dark += rv;
+        if (rv === rPrev) rRun++; else { if (rRun >= 5) n1 += rRun - 2; rPrev = rv; rRun = 1; }
+        if (cv === cPrev) cRun++; else { if (cRun >= 5) n1 += cRun - 2; cPrev = cv; cRun = 1; }
+        if (a && b && rv === m[a][b - 1] && rv === m[a - 1][b] && rv === m[a - 1][b - 1]) n2 += 3;
+      }
+      if (rRun >= 5) n1 += rRun - 2;
+      if (cRun >= 5) n1 += cRun - 2;
+      n3 += n3Line(m[a], n) + n3Line(col, n);
+    }
+    const n4 = 10 * Math.floor(Math.abs(dark / (n * n) * 100 - 50) / 5);
+    return n1 + n2 + n3 + n4;
+  }
+  function payload(bytes, ver, level) {
+    const [ecLen, b1, d1, b2, d2] = RS[ver][level];
+    const total = b1 * d1 + b2 * d2;
+    const bits = [];
+    const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    push(4, 4);
+    push(bytes.length, ver <= 9 ? 8 : 16);
+    for (const b of bytes) push(b, 8);
+    for (let i = 0; i < 4 && bits.length < total * 8; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const words = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+      words.push(v);
+    }
+    const dataWords = words.length;
+    const PAD = [0xEC, 0x11];
+    while (words.length < total) words.push(PAD[(words.length - dataWords) % 2]);
+    const blocks = [], eccs = [];
+    let at = 0;
+    for (let i = 0; i < b1 + b2; i++) {
+      const len = i < b1 ? d1 : d2;
+      const blk = words.slice(at, at + len); at += len;
+      blocks.push(blk); eccs.push(ecc(blk, ecLen));
+    }
+    const out = [];
+    for (let i = 0; i < Math.max(d1, d2); i++) for (const b of blocks) if (i < b.length) out.push(b[i]);
+    for (let i = 0; i < ecLen; i++) for (const e of eccs) out.push(e[i]);
+    const res = [];
+    for (const w of out) for (let i = 7; i >= 0; i--) res.push((w >> i) & 1);
+    return res;
+  }
+  function applyVersion(m, ver) {
+    if (ver < 7) return;
+    const n = m.length, vb = versionBits(ver);
+    for (let i = 0; i < 18; i++) {
+      const b = (vb >> i) & 1;
+      m[Math.floor(i / 3)][n - 11 + (i % 3)] = b;
+      m[n - 11 + (i % 3)][Math.floor(i / 3)] = b;
+    }
+  }
+  function applyFormat(m, level, mask) {
+    const n = m.length, f = formatBits(level, mask);
+    for (let i = 0; i < 15; i++) {
+      const b = (f >> i) & 1;
+      if (i < 6)      m[i][8] = b;
+      else if (i < 8) m[i + 1][8] = b;
+      else            m[n - 15 + i][8] = b;
+      if (i < 8)      m[8][n - 1 - i] = b;
+      else if (i < 9) m[8][7] = b;
+      else            m[8][14 - i] = b;
+    }
+    m[n - 8][8] = 1;
+  }
+  function make(text, level) {
+    level = level || 'M';
+    const bytes = [...new TextEncoder().encode(text)];
+    let ver = 0;
+    for (let v = 1; v <= 10; v++) {
+      const [, b1, d1, b2, d2] = RS[v][level];
+      const head = 4 + (v <= 9 ? 8 : 16);
+      if (head + bytes.length * 8 <= (b1 * d1 + b2 * d2) * 8) { ver = v; break; }
+    }
+    if (!ver) throw new Error('too long');
+    const base = frame(ver);
+    const n = base.length;
+    const free = base.map(row => Array.from(row, v => v === -1));
+    place(base, payload(bytes, ver, level));
+    let best = null, bestScore = Infinity, bestMask = 0;
+    for (let k = 0; k < 8; k++) {
+      const m = base.map(r => Array.from(r));
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+        if (free[r][c] && MASKS[k](r, c)) m[r][c] ^= 1;
+      const s = penalty(m);
+      if (s < bestScore) { bestScore = s; best = m; bestMask = k; }
+    }
+    applyVersion(best, ver);
+    applyFormat(best, level, bestMask);
+    return best;
+  }
+  function svg(text, level) {
+    let m;
+    for (const lv of [level || 'Q', 'M', 'L']) {
+      try { m = make(text, lv); break; } catch (e) { }
+    }
+    if (!m) return '<svg viewBox="0 0 1 1"></svg>';
+    const n = m.length, q = 4, size = n + q * 2;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+      if (m[r][c]) d += 'M' + (c + q) + ' ' + (r + q) + 'h1v1h-1z';
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" shape-rendering="crispEdges" role="img" aria-label="QR">' +
+           '<rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d + '" fill="#0A0908"/></svg>';
+  }
+  return {make: make, svg: svg};
+})();
+
+/* ============================================================
+   Hồ sơ mẫu s3 "Bánh rán Dì Tư". Toàn bộ số liệu là mô phỏng.
+   THU_HOI = 0.60 -> trần vật lý mỗi tháng.
+   ============================================================ */
+var URL_LOCKED = 'https://koijayson.github.io/truynguyendemo/';
+var MUA = 40, THAI = 22, TRAN = Math.round(MUA * 0.60);
+var LITRES = [8, 8, 7, 8];
+var CODES  = ['CG · 0421', 'CG · 0419', 'CG · 0417', 'CG · 0416'];
+var GAPS   = [0, 11, 22, 33];
+var TOTAL  = LITRES.reduce(function (a, b) { return a + b; }, 0);
+
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function dmy(off){
+  var d = new Date(); d.setDate(d.getDate() - off);
+  return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+}
+
+var T = {
+  en:{
+    back:'Back', langbtn:'Tiếng Việt',
+    h0:'One pickup. One record.', tag0:'Used cooking oil with a paper trail.',
+    e1:'The drum', h1:'The code is already on the kitchen’s drum.',
+    p1:'Scan it and you see who collected, when, and how many litres.',
+    e2:'The source', h2:'Who the oil came from.',
+    k_code:'Source code', k_name:'Kitchen', k_type:'Type', v_type:'fried dough stall',
+    k_addr:'Address', v_addr:'Ngõ 45 Hào Nam, Đống Đa, Hanoi',
+    k_gps:'Coordinates', v_gps:'Captured on the spot, 12/07/2026.',
+    p2:'Truy Nguyên is the books, not the auditor. We record what happened.',
+    e3:'The declaration', h3:'The kitchen signed for seven items.',
+    of7:'of 7 complete', sig1:'Signed on screen',
+    items:[['Signed declaration','form v2.3'],
+           ['Decimal GPS coordinates','21.028800, 105.801000'],
+           ['Two annual output estimates','264 / 250 L'],
+           ['Business registration number','01A8 0034 5621'],
+           ['Signed again every 12 months','automatic'],
+           ['Five year retention','to 07/2031'],
+           ['Verifiable remotely','photo · GPS · history']],
+    e4:'The handover', h4:'Today the drum was collected.',
+    rec_hd:'Handover record', lpm:'litres collected', k_date:'Date', k_drum:'Drum code',
+    k_src:'Source', pt1:'Collector signed', pt2:'Kitchen signed', p4:'The kitchen keeps a copy.',
+    e5:'The history', h5:'Every pickup, on one page.', tot:'Running total',
+    renew:'Renews automatically 12/07/2027', pl:'Plausibility check',
+    ceil:'CEILING ' + TRAN + ' L',
+    g1:'Declared ' + THAI + ' L per month', g2:'Bought ' + MUA + ' L',
+    g3:'A kitchen that buys 40 litres cannot discard 200.',
+    e6:'The record', h6:'Every source. Every handover. One record anyone can check.',
+    flip:'Before any record', k_name2:'Kitchen', k_dec:'Declaration', k_gps2:'Coordinates',
+    k_hand:'Handovers', dec_on:'7 of 7', dec_off:'0 of 7', gps_off:'no coordinates', hand_off:'none',
+    close:'We make the handover record for used cooking oil. Every drum has a code. Scan it and you see who collected, when, and how many litres. The kitchen keeps a copy.',
+    sim:'All figures shown are simulated for this prototype.',
+    stamp:'Truy Nguyên · HORECFEX Đà Nẵng, 20 and 21 August 2026',
+    cta:['See one pickup','Read the source','See the declaration','See the handover','See the history','One record','See it again']
+  },
+  vi:{
+    back:'Quay lại', langbtn:'English',
+    h0:'Một lần lấy. Một hồ sơ.', tag0:'dầu ăn thải có lý lịch',
+    e1:'Thùng dầu', h1:'Mã đã dán sẵn trên thùng của quán.',
+    p1:'Quét mã là thấy ai đã lấy, lấy khi nào, bao nhiêu lít.',
+    e2:'Nguồn', h2:'Dầu này từ quán nào.',
+    k_code:'Mã nguồn', k_name:'Quán', k_type:'Loại', v_type:'bánh rán',
+    k_addr:'Địa chỉ', v_addr:'Ngõ 45 Hào Nam, Đống Đa, Hà Nội',
+    k_gps:'Toạ độ', v_gps:'Bắt tại chỗ, ngày 12/07/2026.',
+    p2:'Truy Nguyên là sổ sách, không phải bên kiểm định. Chúng tôi ghi lại việc đã xảy ra.',
+    e3:'Bản tự khai', h3:'Quán đã ký đủ bảy mục.',
+    of7:'trên 7 mục', sig1:'Ký trên màn hình',
+    items:[['Bản tự khai có chữ ký','mẫu v2.3'],
+           ['Toạ độ GPS thập phân','21.028800, 105.801000'],
+           ['Hai ước tính sản lượng năm','264 / 250 L'],
+           ['Mã số đăng ký kinh doanh','01A8 0034 5621'],
+           ['Ký lại mỗi 12 tháng','tự động'],
+           ['Lưu trữ 5 năm','đến 07/2031'],
+           ['Xác minh được từ xa','ảnh · toạ độ · lịch sử']],
+    e4:'Bàn giao', h4:'Hôm nay thùng dầu được lấy đi.',
+    rec_hd:'Biên bản bàn giao', lpm:'lít đã lấy', k_date:'Ngày', k_drum:'Mã thùng',
+    k_src:'Nguồn', pt1:'Bên thu gom đã ký', pt2:'Quán đã ký', p4:'Quán giữ một bản.',
+    e5:'Lịch sử', h5:'Mọi lần lấy dầu, trên một trang.', tot:'Tổng cộng',
+    renew:'Tự động gia hạn 12/07/2027', pl:'Đối chứng khối lượng',
+    ceil:'TRẦN ' + TRAN + ' L',
+    g1:'Quán khai ' + THAI + ' L mỗi tháng', g2:'Mua vào ' + MUA + ' L',
+    g3:'Quán mua 40 lít thì không thể thải ra 200 lít.',
+    e6:'Hồ sơ', h6:'Mọi nguồn. Mọi lần bàn giao. Một hồ sơ ai cũng kiểm tra được.',
+    flip:'Trước khi có hồ sơ', k_name2:'Quán', k_dec:'Bản tự khai', k_gps2:'Toạ độ',
+    k_hand:'Lần bàn giao', dec_on:'7 trên 7', dec_off:'0 trên 7',
+    gps_off:'không có toạ độ', hand_off:'không có',
+    close:'Chúng tôi làm biên bản bàn giao cho dầu ăn thải. Mỗi thùng có một mã. Quét mã là thấy ai đã lấy, lấy khi nào, bao nhiêu lít. Quán giữ một bản.',
+    sim:'Toàn bộ số liệu hiển thị là mô phỏng cho bản mẫu.',
+    stamp:'Truy Nguyên · HORECFEX Đà Nẵng, 20 và 21 tháng 8 năm 2026',
+    cta:['Xem một lần lấy dầu','Đọc hồ sơ nguồn','Xem bản tự khai','Xem biên bản bàn giao','Xem lịch sử','Một hồ sơ','Xem lại']
+  }
+};
+
+var lang = 'en', cur = 0, before = false;
+var RM = matchMedia('(prefers-reduced-motion: reduce)');
+function $(s){ return document.querySelector(s); }
+var timers = [];
+function clearT(){ while (timers.length) clearTimeout(timers.pop()); }
+function later(fn, ms){ timers.push(setTimeout(fn, RM.matches ? 0 : ms)); }
+var TICK = '<svg viewBox="0 0 12 12" fill="none" stroke="#0E382A" stroke-width="2.4" ' +
+           'stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.4 4.8 9.2 10 3"/></svg>';
+
+/* the sticker carries the address of this very page */
+$('#qrslot').innerHTML = QR.svg(URL_LOCKED, 'Q');
+
+var rail = $('#rail');
+for (var i = 0; i < 7; i++) rail.appendChild(document.createElement('i'));
+
+function buildItems(){
+  var ul = $('#items'); ul.innerHTML = '';
+  T[lang].items.forEach(function (row) {
+    var li = document.createElement('li');
+    li.innerHTML = '<span class="box">' + TICK + '</span><span><span class="lb"></span><span class="vl"></span></span>';
+    li.querySelector('.lb').textContent = row[0];
+    li.querySelector('.vl').textContent = row[1];
+    ul.appendChild(li);
+  });
+}
+function buildHist(){
+  var ul = $('#hist'); ul.innerHTML = '';
+  LITRES.forEach(function (l, i) {
+    var li = document.createElement('li');
+    if (i === 0) li.className = 'new';
+    li.innerHTML = '<span class="dt"></span><span class="cd"></span><span class="lt"></span>';
+    li.querySelector('.dt').textContent = dmy(GAPS[i]);
+    li.querySelector('.cd').textContent = CODES[i];
+    li.querySelector('.lt').textContent = l + ' L';
+    ul.appendChild(li);
+  });
+}
+function paintState(){
+  var t = T[lang];
+  $('#v_dec').textContent  = before ? t.dec_off : t.dec_on;
+  $('#v_gps2').textContent = before ? t.gps_off : '21.028800, 105.801000';
+  $('#v_hand').textContent = before ? t.hand_off : String(LITRES.length);
+  $('#state').classList.toggle('off', before);
+  $('#flip').classList.toggle('act', before);
+  $('#flip').setAttribute('aria-pressed', String(before));
+}
+function paint(){
+  var t = T[lang];
+  document.documentElement.lang = lang;
+  var nodes = document.querySelectorAll('[data-t]');
+  for (var i = 0; i < nodes.length; i++) {
+    var k = nodes[i].dataset.t;
+    if (typeof t[k] === 'string') nodes[i].textContent = t[k];
+  }
+  $('#lang').textContent = t.langbtn;
+  $('#renew').textContent = t.renew;
+  $('#ceil').dataset.l = t.ceil;
+  $('#rec_date').textContent = dmy(0);
+  $('#rec_id').textContent = CODES[0];
+  $('#rec_drum').textContent = CODES[0];
+  $('#tt').textContent = TOTAL;
+  buildItems(); buildHist(); paintState();
+  $('#go').firstElementChild.textContent = t.cta[cur];
+}
+function runDecl(){
+  var lis = document.querySelectorAll('#items li');
+  for (var i = 0; i < lis.length; i++) lis[i].classList.remove('tick');
+  $('#cnt').textContent = '0';
+  Array.prototype.forEach.call(lis, function (li, i) {
+    later(function () { li.classList.add('tick'); $('#cnt').textContent = i + 1; }, 240 + i * 250);
+  });
+}
+function runHandover(){
+  var el = $('#reccard');
+  el.classList.remove('slidein'); void el.offsetWidth; el.classList.add('slidein');
+  var target = LITRES[0], out = $('#lt');
+  if (RM.matches) { out.textContent = target; return; }
+  out.textContent = '0';
+  var v = 0;
+  var step = function () { v++; out.textContent = v; if (v < target) later(step, 95); };
+  later(step, 420);
+}
+function runGauge(){
+  var f = $('#fill');
+  f.style.width = '0%';
+  $('#ceil').style.left = (TRAN / MUA * 100) + '%';
+  later(function () { f.style.width = (THAI / MUA * 100) + '%'; }, 60);
+}
+function show(n){
+  n = Math.max(0, Math.min(6, n | 0));
+  cur = n; clearT();
+  var scr = document.querySelectorAll('.scr');
+  for (var i = 0; i < scr.length; i++) scr[i].classList.toggle('on', i === n);
+  var seg = document.querySelectorAll('#rail i');
+  for (var j = 0; j < seg.length; j++) {
+    seg[j].classList.toggle('done', j < n);
+    seg[j].classList.toggle('now', j === n);
+  }
+  $('#back').classList.toggle('show', n > 0);
+  $('#go').firstElementChild.textContent = T[lang].cta[n];
+  var on = document.querySelector('.scr.on'); if (on) on.scrollTop = 0;
+  if (n === 3) runDecl();
+  if (n === 4) runHandover();
+  if (n === 5) runGauge();
+}
+
+$('#go').addEventListener('click', function () { location.hash = '#' + (cur >= 6 ? 0 : cur + 1); });
+$('#back').addEventListener('click', function () { location.hash = '#' + Math.max(0, cur - 1); });
+$('#lang').addEventListener('click', function () { lang = (lang === 'en' ? 'vi' : 'en'); paint(); show(cur); });
+$('#flip').addEventListener('click', function () { before = !before; paintState(); });
+addEventListener('hashchange', function () { show(parseInt(location.hash.slice(1), 10) || 0); });
+
+paint();
+show(parseInt(location.hash.slice(1), 10) || 0);
+</script>
+</body>
+</html>
